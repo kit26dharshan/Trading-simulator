@@ -1,0 +1,65 @@
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-stacktrace: never
+
+spring:
+  application:
+    name: trading-signal-simulator
+
+  datasource:
+    url: jdbc:h2:file:./data/tradingsimulator;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+
+app:
+  simulator:
+    default-initial-cash: 100000.00
+    default-short-sma: 5
+    default-long-sma: 20
+    default-fee-percent: 0.10
+    default-slippage-percent: 0.05
+    default-return-threshold-percent: 0.30
+    default-train-ratio: 0.70
+    max-csv-size-bytes: 5242880
+    seed-demo-data: true
+    demo-symbol: DEMO-SYNTH
+    demo-company-name: "Synthetic Demo Tech Corp (Educational Demo Data)"
+    demo-csv-path: data/sample-stock-prices.csv
+
+logging:
+  level:
+    com.tradingsimulator: INFO
+    org.hibernate.SQL: WARN

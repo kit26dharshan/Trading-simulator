@@ -1,0 +1,30 @@
+# Compiled class files and build output
+target/
+*.class
+
+# Package files
+*.jar
+*.war
+*.ear
+
+# Local H2 database files
+data/
+*.mv.db
+*.trace.db
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Logs and temp files
+*.log
+logs/
+tmp/
+
+# OS files
+Thumbs.db
+.DS_Store

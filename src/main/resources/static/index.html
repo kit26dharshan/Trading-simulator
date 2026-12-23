@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Signal Simulator | Moving Averages &amp; J48 Decision Tree</title>
+    <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div id="globalLoadingBar" class="loading-bar"></div>
+<div id="toastContainer" class="toast-container-custom" aria-live="polite"></div>
+<div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+<div class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                    <polyline points="16 7 22 7 22 13"></polyline>
+                </svg>
+            </div>
+            <div>
+                <div class="brand-title">SignalSim Pro</div>
+                <div class="brand-sub">SMA + Weka J48</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Primary navigation">
+            <div class="nav-section-label">Overview</div>
+            <button class="sidebar-link active" data-page="dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Dashboard</span>
+            </button>
+
+            <div class="nav-section-label">Data &amp; Intelligence</div>
+            <button class="sidebar-link" data-page="stocks">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                <span>Stock Data</span>
+            </button>
+            <button class="sidebar-link" data-page="signals">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span>Trading Signals</span>
+            </button>
+            <button class="sidebar-link" data-page="model">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M12 11.5L6 15.5M12 11.5l6 4"/></svg>
+                <span>Decision Tree Model</span>
+            </button>
+
+            <div class="nav-section-label">Paper Trading</div>
+            <button class="sidebar-link" data-page="simulator">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span>Trading Simulator</span>
+            </button>
+            <button class="sidebar-link" data-page="portfolio">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                <span>Portfolio</span>
+            </button>
+            <button class="sidebar-link" data-page="history">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+                <span>Trade History</span>
+            </button>
+
+            <div class="nav-section-label">Analytics &amp; System</div>
+            <button class="sidebar-link" data-page="reports">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>Reports &amp; Backtest</span>
+            </button>
+            <button class="sidebar-link" data-page="settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z"/></svg>
+                <span>Settings</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span id="backendStatusDot" class="status-dot"></span>
+                <span id="backendStatusText" class="text-white fw-semibold">Connected</span>
+            </div>
+            <div>Virtual Money Only &middot; H2 File DB</div>
+        </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle navigation">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div id="topbarPageTitle" class="topbar-title">Dashboard</div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="stock-selector-wrap">
+                    <label for="globalStockSelect" class="small text-muted fw-semibold d-none d-md-inline">Stock:</label>
+                    <select id="globalStockSelect" class="form-select form-select-sm"></select>
+                </div>
+                <span id="dataStatusBadge" class="badge-synthetic d-none d-sm-inline-flex">No Data</span>
+                <span class="badge-paper">Paper Trading Only</span>
+            </div>
+        </header>
+
+        <main class="content-body">
+            <!-- Persistent Educational Disclaimer -->
+            <div class="disclaimer-bar mb-3">
+                <strong>Educational Simulation Disclaimer:</strong>
+                <span>This application is for educational and research purposes only. All trades are virtual simulations. Historical results do not guarantee future performance.</span>
+            </div>
+
+            <!-- 1. DASHBOARD -->
+            <section id="page-dashboard" class="page-section active">
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Initial Balance</div>
+                            <div id="kpiInitialBalance" class="kpi-value tabular-nums">₹0.00</div>
+                            <div class="kpi-meta">Virtual starting cash</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Portfolio Value</div>
+                            <div id="kpiPortfolioValue" class="kpi-value tabular-nums">₹0.00</div>
+                            <div id="kpiPortfolioReturn" class="kpi-meta tabular-nums">0.00%</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Available Cash</div>
+                            <div id="kpiAvailableCash" class="kpi-value tabular-nums">₹0.00</div>
+                            <div id="kpiHoldingsValue" class="kpi-meta tabular-nums">Holdings: ₹0.00</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Total Profit / Loss</div>
+                            <div id="kpiTotalPnl" class="kpi-value tabular-nums">₹0.00</div>
+                            <div id="kpiPnlBreakdown" class="kpi-meta tabular-nums">R: ₹0 | U: ₹0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Total Trades</div>
+                            <div id="kpiTotalTrades" class="kpi-value tabular-nums">0</div>
+                            <div id="kpiBuySellSplit" class="kpi-meta tabular-nums">0 BUY / 0 SELL</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Win Rate</div>
+                            <div id="kpiWinRate" class="kpi-value tabular-nums">0.00%</div>
+                            <div id="kpiCompletedTrades" class="kpi-meta tabular-nums">0 closed trades</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Latest Signal Highlight Banner -->
+                <div class="fin-card mb-3">
+                    <div class="fin-card-body py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <div>
+                                <div class="small text-muted fw-semibold">Latest Combined Signal</div>
+                                <div class="d-flex align-items-center gap-2 mt-1">
+                                    <span id="dashSignalBadge" class="signal-badge badge-hold">HOLD</span>
+                                    <span id="dashSignalMeta" class="small text-secondary">Select or import a stock dataset</span>
+                                </div>
+                            </div>
+                            <div class="vr d-none d-md-block"></div>
+                            <div id="dashSignalExplanation" class="small text-secondary" style="max-width:560px;">—</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-primary" data-nav="signals">Inspect Signals</button>
+                            <button class="btn btn-sm btn-primary" data-nav="simulator">Simulate Trade</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Charts -->
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-xl-8">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Price, Moving Averages &amp; Trading Signals</h2>
+                                    <p id="dashPriceChartSub" class="fin-card-sub">Historical price with Short SMA, Long SMA, and BUY/SELL markers</p>
+                                </div>
+                                <button id="dashRefreshBtn" class="btn btn-sm btn-outline-secondary">Refresh</button>
+                            </div>
+                            <div class="fin-card-body">
+                                <div class="chart-container">
+                                    <canvas id="dashPriceChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-4">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Decision Tree Snapshot</h2>
+                                    <p class="fin-card-sub">Weka J48 out-of-sample evaluation</p>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary" data-nav="model">Open ML</button>
+                            </div>
+                            <div class="fin-card-body">
+                                <div id="dashModelSummary" class="small text-secondary">Loading model status...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-lg-7">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Backtest Equity Curve vs Buy &amp; Hold</h2>
+                                    <p class="fin-card-sub">Simulated out-of-sample performance (Simulation Only)</p>
+                                </div>
+                                <button class="btn btn-sm btn-outline-secondary" data-nav="reports">Run Backtest</button>
+                            </div>
+                            <div class="fin-card-body">
+                                <div class="chart-container-sm">
+                                    <canvas id="dashEquityChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-5">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Profit / Loss Breakdown</h2>
+                                    <p class="fin-card-sub">Realized, unrealized &amp; total portfolio P/L</p>
+                                </div>
+                            </div>
+                            <div class="fin-card-body">
+                                <div class="chart-container-sm">
+                                    <canvas id="dashPnlChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. STOCK DATA -->
+            <section id="page-stocks" class="page-section">
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-lg-5">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Import Historical CSV (Yahoo Finance)</h2>
+                                    <p class="fin-card-sub">Required: Date, Close. Optional: Open, High, Low, Adj Close, Volume. Max 5 MB.</p>
+                                </div>
+                            </div>
+                            <div class="fin-card-body">
+                                <form id="csvImportForm">
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-sm-5">
+                                            <label class="form-label small fw-semibold">Stock Symbol *</label>
+                                            <input type="text" id="importSymbol" class="form-control form-control-sm" placeholder="e.g. TCS.NS or AAPL" maxlength="32" required>
+                                        </div>
+                                        <div class="col-sm-7">
+                                            <label class="form-label small fw-semibold">Company Name</label>
+                                            <input type="text" id="importCompany" class="form-control form-control-sm" placeholder="e.g. Tata Consultancy Services" maxlength="150">
+                                        </div>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold">CSV File *</label>
+                                        <input type="file" id="importFile" class="form-control form-control-sm" accept=".csv,.txt" required>
+                                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="importSynthetic">
+                                        <label class="form-check-label small" for="importSynthetic">Mark as synthetic / educational demo dataset</label>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="submit" class="btn btn-primary btn-sm">Upload &amp; Import CSV</button>
+                                        <button type="button" id="loadDemoBtn" class="btn btn-outline-secondary btn-sm">Load Synthetic Demo CSV</button>
+                                    </div>
+                                </form>
+                                <div id="importResultBox" class="mt-3"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-7">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Imported Stock Datasets</h2>
+                                    <p class="fin-card-sub">Search, select, or remove datasets stored in H2 database</p>
+                                </div>
+                                <input type="text" id="stockSearchInput" class="form-control form-control-sm" style="max-width:210px;" placeholder="Search symbol/company...">
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-fin">
+                                    <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Company</th>
+                                        <th>Source</th>
+                                        <th class="text-end">Rows</th>
+                                        <th>Date Range</th>
+                                        <th class="text-end">Latest</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="stocksTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historical price records -->
+                <div class="fin-card">
+                    <div class="fin-card-header">
+                        <div>
+                            <h2 class="fin-card-title">Historical Price Records</h2>
+                            <p id="pricesTableSub" class="fin-card-sub">Chronological price history (Adj Close preferred when valid)</p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <input type="date" id="priceStartDate" class="form-control form-control-sm" style="width:auto;">
+                            <span class="small text-muted">to</span>
+                            <input type="date" id="priceEndDate" class="form-control form-control-sm" style="width:auto;">
+                            <button id="priceFilterBtn" class="btn btn-sm btn-primary">Filter</button>
+                            <button id="priceResetFilterBtn" class="btn btn-sm btn-outline-secondary">All</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive" style="max-height:430px;overflow-y:auto;">
+                        <table class="table table-fin">
+                            <thead style="position:sticky;top:0;z-index:1;">
+                            <tr>
+                                <th>Date</th>
+                                <th class="text-end">Open</th>
+                                <th class="text-end">High</th>
+                                <th class="text-end">Low</th>
+                                <th class="text-end">Close</th>
+                                <th class="text-end">Adj Close</th>
+                                <th class="text-end">Analysis Price</th>
+                                <th class="text-end">Volume</th>
+                            </tr>
+                            </thead>
+                            <tbody id="pricesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. TRADING SIGNALS -->
+            <section id="page-signals" class="page-section">
+                <div class="fin-card mb-3">
+                    <div class="fin-card-header">
+                        <div>
+                            <h2 class="fin-card-title">Moving Average &amp; Combined Signal Controls</h2>
+                            <p class="fin-card-sub">BUY = Bullish MA + J48 UP &middot; SELL = Bearish MA + J48 DOWN &middot; HOLD = Disagreement, FLAT, or insufficient data</p>
+                        </div>
+                    </div>
+                    <div class="fin-card-body">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">Short SMA (days)</label>
+                                <input type="number" id="sigShortSma" class="form-control form-control-sm" min="2" max="100" value="5">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">Long SMA (days)</label>
+                                <input type="number" id="sigLongSma" class="form-control form-control-sm" min="3" max="250" value="20">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">Filter Signal</label>
+                                <select id="sigTypeFilter" class="form-select form-select-sm">
+                                    <option value="">All Signals</option>
+                                    <option value="BUY">BUY Only</option>
+                                    <option value="SELL">SELL Only</option>
+                                    <option value="HOLD">HOLD Only</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6 d-flex flex-wrap gap-2">
+                                <button id="sigRefreshBtn" class="btn btn-primary btn-sm">Recalculate &amp; Refresh Signals</button>
+                                <span id="sigModelBadge" class="small text-muted align-self-center"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-4"><div class="kpi-card"><div class="kpi-label">BUY Signals</div><div id="sigBuyCount" class="kpi-value text-profit tabular-nums">0</div></div></div>
+                    <div class="col-4"><div class="kpi-card"><div class="kpi-label">SELL Signals</div><div id="sigSellCount" class="kpi-value text-loss tabular-nums">0</div></div></div>
+                    <div class="col-4"><div class="kpi-card"><div class="kpi-label">HOLD Signals</div><div id="sigHoldCount" class="kpi-value text-neutral tabular-nums">0</div></div></div>
+                </div>
+
+                <div class="fin-card mb-3">
+                    <div class="fin-card-header">
+                        <h2 class="fin-card-title">Price, SMA Crossover &amp; Signal Markers</h2>
+                    </div>
+                    <div class="fin-card-body">
+                        <div class="chart-container"><canvas id="signalsChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="fin-card">
+                    <div class="fin-card-header">
+                        <div>
+                            <h2 class="fin-card-title">Generated Signal Ledger</h2>
+                            <p class="fin-card-sub">Showing most recent observations first with full reasoning</p>
+                        </div>
+                    </div>
+                    <div class="table-responsive" style="max-height:460px;overflow-y:auto;">
+                        <table class="table table-fin">
+                            <thead style="position:sticky;top:0;z-index:1;">
+                            <tr>
+                                <th>Date</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Short SMA</th>
+                                <th class="text-end">Long SMA</th>
+                                <th class="text-end">SMA Diff</th>
+                                <th>MA Trend</th>
+                                <th>J48 Pred</th>
+                                <th>Final Signal</th>
+                                <th>Split</th>
+                                <th>Explanation</th>
+                            </tr>
+                            </thead>
+                            <tbody id="signalsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. DECISION TREE MODEL -->
+            <section id="page-model" class="page-section">
+                <div class="fin-card mb-3">
+                    <div class="fin-card-header">
+                        <div>
+                            <h2 class="fin-card-title">Weka J48 Decision Tree Classifier</h2>
+                            <p class="fin-card-sub">Chronological 70/30 train/test split with 1-bar purge gap to prevent boundary label leakage</p>
+                        </div>
+                    </div>
+                    <div class="fin-card-body">
+                        <div class="row g-2 align-items-end mb-3">
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">Short SMA</label>
+                                <input type="number" id="mlShortSma" class="form-control form-control-sm" value="5" min="2" max="100">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">Long SMA</label>
+                                <input type="number" id="mlLongSma" class="form-control form-control-sm" value="20" min="3" max="250">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">Return Threshold %</label>
+                                <input type="number" id="mlThreshold" class="form-control form-control-sm" value="0.30" step="0.05" min="0.05" max="10">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">Train Ratio</label>
+                                <input type="number" id="mlTrainRatio" class="form-control form-control-sm" value="0.70" step="0.05" min="0.50" max="0.85">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">Confidence Factor</label>
+                                <input type="number" id="mlConfidence" class="form-control form-control-sm" value="0.25" step="0.05" min="0.05" max="0.50">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">Min Leaf Objects</label>
+                                <input type="number" id="mlMinNumObj" class="form-control form-control-sm" value="3" min="1" max="25">
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button id="btnTrainModel" class="btn btn-primary btn-sm">Train Model</button>
+                            <button id="btnEvalModel" class="btn btn-outline-primary btn-sm">Evaluate Model</button>
+                            <button id="btnViewTree" class="btn btn-outline-dark btn-sm">View Decision Tree</button>
+                            <button id="btnRefreshModel" class="btn btn-outline-secondary btn-sm">Refresh Model</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-label">Model Status</div><div id="mlStatusVal" class="kpi-value" style="font-size:1.1rem;">—</div><div id="mlDatesVal" class="kpi-meta">—</div></div></div>
+                    <div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-label">Train / Test Split</div><div id="mlSplitVal" class="kpi-value tabular-nums" style="font-size:1.15rem;">0 / 0</div><div id="mlUsableVal" class="kpi-meta">Usable rows: 0</div></div></div>
+                    <div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-label">Test Accuracy</div><div id="mlAccuracyVal" class="kpi-value text-primary tabular-nums">—</div><div id="mlCorrectVal" class="kpi-meta">Out-of-sample</div></div></div>
+                    <div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-label">Tree Structure</div><div id="mlTreeSizeVal" class="kpi-value tabular-nums" style="font-size:1.15rem;">—</div><div id="mlF1Val" class="kpi-meta">Weighted F1: —</div></div></div>
+                </div>
+
+                <div id="mlNotesBanner" class="alert alert-light border small mb-3 d-none"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-lg-5">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Confusion Matrix (Test Set)</h2>
+                                    <p class="fin-card-sub">Rows = Actual direction, Columns = Predicted direction</p>
+                                </div>
+                            </div>
+                            <div class="fin-card-body">
+                                <div id="confusionMatrixContainer" class="table-responsive"></div>
+                                <div id="evalMetricsDetail" class="small text-secondary mt-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-7">
+                        <div class="fin-card h-100" id="treeCardPanel">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Trained Weka J48 Decision Tree Rules</h2>
+                                    <p id="mlFeaturesSub" class="fin-card-sub">Features: —</p>
+                                </div>
+                            </div>
+                            <div class="fin-card-body">
+                                <pre id="decisionTreeOutput" class="tree-viewer">Train a model to inspect the actual Weka J48 Decision Tree rules.</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fin-card">
+                    <div class="fin-card-header">
+                        <div>
+                            <h2 class="fin-card-title">Actual vs Predicted (Chronological Test Period)</h2>
+                            <p class="fin-card-sub">Strict out-of-sample next-day direction predictions</p>
+                        </div>
+                    </div>
+                    <div class="table-responsive" style="max-height:400px;overflow-y:auto;">
+                        <table class="table table-fin">
+                            <thead style="position:sticky;top:0;z-index:1;">
+                            <tr>
+                                <th>Date</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Next Return %</th>
+                                <th>Actual</th>
+                                <th>Predicted</th>
+                                <th class="text-end">Confidence</th>
+                                <th>Result</th>
+                            </tr>
+                            </thead>
+                            <tbody id="mlPredictionsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. TRADING SIMULATOR -->
+            <section id="page-simulator" class="page-section">
+                <div class="row g-3">
+                    <div class="col-12 col-lg-6">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Virtual Order Ticket (Paper Trading)</h2>
+                                    <p class="fin-card-sub">Server-validated decimal-safe execution &middot; No short selling &middot; No negative cash</p>
+                                </div>
+                            </div>
+                            <div class="fin-card-body">
+                                <div class="mb-3 p-3 rounded bg-light border d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <div>
+                                        <div class="small text-muted">Available Virtual Cash</div>
+                                        <div id="simCashDisplay" class="h5 mb-0 fw-bold tabular-nums">₹0.00</div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="small text-muted">Latest Price (<span id="simSymbolLabel">—</span>)</div>
+                                        <div id="simPriceDisplay" class="h5 mb-0 fw-bold tabular-nums">₹0.00</div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-2 mb-2">
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Quantity (shares)</label>
+                                        <input type="number" id="simQty" class="form-control form-control-sm" min="1" value="10">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Allocation Helper</label>
+                                        <div class="btn-group btn-group-sm w-100">
+                                            <button type="button" class="btn btn-outline-secondary sim-alloc-btn" data-pct="25">25%</button>
+                                            <button type="button" class="btn btn-outline-secondary sim-alloc-btn" data-pct="50">50%</button>
+                                            <button type="button" class="btn btn-outline-secondary sim-alloc-btn" data-pct="100">Max</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-2 mb-2">
+                                    <div class="col-sm-4">
+                                        <label class="form-label small fw-semibold">Fee %</label>
+                                        <input type="number" id="simFeePct" class="form-control form-control-sm" step="0.01" min="0" max="10" value="0.10">
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label class="form-label small fw-semibold">Slippage %</label>
+                                        <input type="number" id="simSlipPct" class="form-control form-control-sm" step="0.01" min="0" max="10" value="0.05">
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label class="form-label small fw-semibold">Date (optional)</label>
+                                        <input type="date" id="simTradeDate" class="form-control form-control-sm">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Notes</label>
+                                    <input type="text" id="simNotes" class="form-control form-control-sm" placeholder="Optional order note" maxlength="200">
+                                </div>
+
+                                <div id="simOrderEstimate" class="small text-secondary mb-3 p-2 rounded border bg-white tabular-nums">
+                                    Estimated value will appear here.
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button id="btnExecBuy" class="btn btn-success fw-semibold flex-fill">Execute Virtual BUY</button>
+                                    <button id="btnExecSell" class="btn btn-danger fw-semibold flex-fill">Execute Virtual SELL</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-6">
+                        <div class="fin-card mb-3">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Signal-Assisted Quick Action</h2>
+                                    <p class="fin-card-sub">Duplicate execution of the same signal date is blocked automatically</p>
+                                </div>
+                            </div>
+                            <div class="fin-card-body">
+                                <div id="simSignalCard" class="small text-secondary mb-3">Loading latest signal...</div>
+                                <button id="btnExecLatestSignal" class="btn btn-outline-primary btn-sm">Execute Latest Signal</button>
+                            </div>
+                        </div>
+
+                        <div class="fin-card">
+                            <div class="fin-card-header">
+                                <h2 class="fin-card-title">Current Holdings</h2>
+                                <button id="btnOpenResetModal" class="btn btn-outline-danger btn-sm">Reset Portfolio</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-fin">
+                                    <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th class="text-end">Qty</th>
+                                        <th class="text-end">Avg Cost</th>
+                                        <th class="text-end">Market Val</th>
+                                        <th class="text-end">Unreal. P/L</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="simHoldingsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. PORTFOLIO -->
+            <section id="page-portfolio" class="page-section">
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Total Portfolio Value</div><div id="portTotalVal" class="kpi-value tabular-nums">₹0.00</div><div id="portTotalRet" class="kpi-meta tabular-nums">0.00%</div></div></div>
+                    <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Available Cash</div><div id="portCashVal" class="kpi-value tabular-nums">₹0.00</div><div id="portHoldingsVal" class="kpi-meta tabular-nums">Holdings: ₹0.00</div></div></div>
+                    <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Realized P/L</div><div id="portRealizedPnl" class="kpi-value tabular-nums">₹0.00</div><div class="kpi-meta">Closed trades net of fees</div></div></div>
+                    <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Unrealized P/L</div><div id="portUnrealizedPnl" class="kpi-value tabular-nums">₹0.00</div><div class="kpi-meta">Open positions mark-to-market</div></div></div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-xl-8">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <h2 class="fin-card-title">Portfolio Holdings</h2>
+                                <button class="btn btn-sm btn-outline-primary" data-nav="simulator">Trade</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-fin">
+                                    <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th class="text-end">Qty</th>
+                                        <th class="text-end">Avg Purchase</th>
+                                        <th class="text-end">Latest Price</th>
+                                        <th class="text-end">Holding Value</th>
+                                        <th class="text-end">Unrealized P/L</th>
+                                        <th class="text-end">Realized P/L</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="portfolioHoldingsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-4">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <h2 class="fin-card-title">Asset Allocation</h2>
+                            </div>
+                            <div class="fin-card-body">
+                                <div class="chart-container-sm"><canvas id="portfolioAllocChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. TRADE HISTORY -->
+            <section id="page-history" class="page-section">
+                <div class="fin-card mb-3">
+                    <div class="fin-card-body">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-12 col-md-3">
+                                <label class="form-label small fw-semibold">Search</label>
+                                <input type="text" id="histSearch" class="form-control form-control-sm" placeholder="Symbol or notes...">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">Stock</label>
+                                <select id="histStockFilter" class="form-select form-select-sm"><option value="">All Stocks</option></select>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">Side</label>
+                                <select id="histSideFilter" class="form-select form-select-sm">
+                                    <option value="">All</option>
+                                    <option value="BUY">BUY</option>
+                                    <option value="SELL">SELL</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">From</label>
+                                <input type="date" id="histStartDate" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small fw-semibold">To</label>
+                                <input type="date" id="histEndDate" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-12 col-md-1 d-grid">
+                                <button id="histFilterBtn" class="btn btn-primary btn-sm">Go</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fin-card">
+                    <div class="fin-card-header">
+                        <div>
+                            <h2 class="fin-card-title">Virtual Trade Ledger</h2>
+                            <p id="histTotalLabel" class="fin-card-sub">0 trades recorded</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <select id="histSortSelect" class="form-select form-select-sm" style="width:auto;">
+                                <option value="tradeDate,desc">Date (Newest)</option>
+                                <option value="tradeDate,asc">Date (Oldest)</option>
+                                <option value="totalAmount,desc">Amount (High–Low)</option>
+                                <option value="realizedPnl,desc">P/L (High–Low)</option>
+                            </select>
+                            <button id="histExportBtn" class="btn btn-outline-success btn-sm">Export CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-fin">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Date</th>
+                                <th>Symbol</th>
+                                <th>Side</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Exec Price</th>
+                                <th class="text-end">Fee</th>
+                                <th class="text-end">Total Amount</th>
+                                <th class="text-end">Realized P/L</th>
+                                <th>Source</th>
+                            </tr>
+                            </thead>
+                            <tbody id="histTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="fin-card-body py-2 border-top d-flex justify-content-between align-items-center">
+                        <span id="histPageInfo" class="small text-muted">Page 1</span>
+                        <div class="btn-group btn-group-sm">
+                            <button id="histPrevBtn" class="btn btn-outline-secondary">Prev</button>
+                            <button id="histNextBtn" class="btn btn-outline-secondary">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. REPORTS & BACKTESTING -->
+            <section id="page-reports" class="page-section">
+                <div class="fin-card mb-3">
+                    <div class="fin-card-header">
+                        <div>
+                            <h2 class="fin-card-title">Historical Backtesting Simulator</h2>
+                            <p class="fin-card-sub">Signal at bar close &rarr; executed at next bar open (or close fallback). ML mode uses out-of-sample test dates only.</p>
+                        </div>
+                    </div>
+                    <div class="fin-card-body">
+                        <form id="backtestForm">
+                            <div class="row g-2 mb-2">
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small fw-semibold">Strategy</label>
+                                    <select id="btStrategy" class="form-select form-select-sm">
+                                        <option value="SMA_AND_DECISION_TREE">SMA + J48 Decision Tree (OOS)</option>
+                                        <option value="SMA_ONLY">SMA Crossover Only</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label small fw-semibold">Start Date (opt)</label>
+                                    <input type="date" id="btStartDate" class="form-control form-control-sm">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label small fw-semibold">End Date (opt)</label>
+                                    <input type="date" id="btEndDate" class="form-control form-control-sm">
+                                </div>
+                                <div class="col-6 col-md-1">
+                                    <label class="form-label small fw-semibold">Short</label>
+                                    <input type="number" id="btShortSma" class="form-control form-control-sm" value="5" min="2" max="100">
+                                </div>
+                                <div class="col-6 col-md-1">
+                                    <label class="form-label small fw-semibold">Long</label>
+                                    <input type="number" id="btLongSma" class="form-control form-control-sm" value="20" min="3" max="250">
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small fw-semibold">Initial Virtual Balance (₹)</label>
+                                    <input type="number" id="btInitialCash" class="form-control form-control-sm" value="100000" min="100" step="100">
+                                </div>
+                            </div>
+                            <div class="row g-2 align-items-end">
+                                <div class="col-4 col-md-2">
+                                    <label class="form-label small fw-semibold">Fee %</label>
+                                    <input type="number" id="btFee" class="form-control form-control-sm" value="0.10" step="0.01" min="0" max="10">
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <label class="form-label small fw-semibold">Slippage %</label>
+                                    <input type="number" id="btSlip" class="form-control form-control-sm" value="0.05" step="0.01" min="0" max="10">
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <label class="form-label small fw-semibold">Allocation %</label>
+                                    <input type="number" id="btAlloc" class="form-control form-control-sm" value="100" step="5" min="1" max="100">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label small fw-semibold">ML Thresh %</label>
+                                    <input type="number" id="btThreshold" class="form-control form-control-sm" value="0.30" step="0.05" min="0.05" max="10">
+                                </div>
+                                <div class="col-6 col-md-4 d-flex justify-content-md-end">
+                                    <button type="submit" class="btn btn-primary btn-sm px-4">Run Simulation Backtest</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Backtest Metrics -->
+                <div id="btMetricsArea" class="mb-3"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-xl-8">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Simulated Equity Curve vs Buy &amp; Hold</h2>
+                                    <p id="btBasisSub" class="fin-card-sub">Select or run a simulation to inspect curve &amp; trade markers</p>
+                                </div>
+                            </div>
+                            <div class="fin-card-body">
+                                <div class="chart-container"><canvas id="btEquityChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-4">
+                        <div class="fin-card h-100">
+                            <div class="fin-card-header">
+                                <h2 class="fin-card-title">Saved Simulation Runs</h2>
+                            </div>
+                            <div class="table-responsive" style="max-height:330px;overflow-y:auto;">
+                                <table class="table table-fin">
+                                    <thead>
+                                    <tr>
+                                        <th>Run</th>
+                                        <th>Strategy</th>
+                                        <th class="text-end">Return</th>
+                                        <th class="text-end">View</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="btHistoryBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fin-card">
+                    <div class="fin-card-header">
+                        <h2 class="fin-card-title">Backtest Trade Ledger</h2>
+                    </div>
+                    <div class="table-responsive" style="max-height:360px;overflow-y:auto;">
+                        <table class="table table-fin">
+                            <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Side</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Exec Price</th>
+                                <th class="text-end">Fee</th>
+                                <th class="text-end">Total Amount</th>
+                                <th class="text-end">Realized P/L</th>
+                                <th>Execution Note</th>
+                            </tr>
+                            </thead>
+                            <tbody id="btTradesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9. SETTINGS -->
+            <section id="page-settings" class="page-section">
+                <div class="row g-3">
+                    <div class="col-12 col-lg-7">
+                        <div class="fin-card">
+                            <div class="fin-card-header">
+                                <div>
+                                    <h2 class="fin-card-title">Default Simulator Parameters</h2>
+                                    <p class="fin-card-sub">Saved persistently in H2 database</p>
+                                </div>
+                            </div>
+                            <div class="fin-card-body">
+                                <form id="settingsForm">
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-sm-6">
+                                            <label class="form-label small fw-semibold">Default Short SMA (days)</label>
+                                            <input type="number" id="setShortSma" class="form-control" min="2" max="100" required>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label class="form-label small fw-semibold">Default Long SMA (days)</label>
+                                            <input type="number" id="setLongSma" class="form-control" min="3" max="250" required>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <label class="form-label small fw-semibold">Default Fee %</label>
+                                            <input type="number" id="setFeePct" class="form-control" step="0.01" min="0" max="10" required>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <label class="form-label small fw-semibold">Default Slippage %</label>
+                                            <input type="number" id="setSlipPct" class="form-control" step="0.01" min="0" max="10" required>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <label class="form-label small fw-semibold">Return Threshold %</label>
+                                            <input type="number" id="setThreshold" class="form-control" step="0.05" min="0.05" max="10" required>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm px-4">Save Settings</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-5">
+                        <div class="fin-card mb-3">
+                            <div class="fin-card-header">
+                                <h2 class="fin-card-title">Reset Virtual Portfolio</h2>
+                            </div>
+                            <div class="fin-card-body">
+                                <p class="small text-secondary mb-3">Clears all virtual holdings and manual trade history and resets available virtual cash to your chosen starting amount. Saved backtest runs are preserved.</p>
+                                <button id="btnSettingsResetModal" class="btn btn-outline-danger btn-sm">Reset Virtual Portfolio...</button>
+                            </div>
+                        </div>
+                        <div class="fin-card">
+                            <div class="fin-card-header">
+                                <h2 class="fin-card-title">System Information</h2>
+                            </div>
+                            <div class="fin-card-body small text-secondary">
+                                <div><strong>Database:</strong> H2 Embedded File Database (<code>./data/tradingsimulator</code>)</div>
+                                <div class="mt-1"><strong>ML Engine:</strong> Weka 3.8.6 &middot; J48 (C4.5 Decision Tree)</div>
+                                <div class="mt-1"><strong>Currency:</strong> Indian Rupee (₹) virtual paper balance</div>
+                                <div class="mt-1"><strong>H2 Console:</strong> <a href="/h2-console" target="_blank" rel="noopener">/h2-console</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- Reset Portfolio Modal -->
+<div class="modal fade" id="resetPortfolioModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Reset Virtual Portfolio</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-danger mb-3">This will permanently clear your virtual holdings and manual trade ledger and restore your cash balance to the value below.</p>
+                <label class="form-label small fw-semibold">New Starting Virtual Balance (₹)</label>
+                <input type="number" id="resetCashInput" class="form-control" value="100000" min="100" step="100">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="confirmResetPortfolioBtn" class="btn btn-danger btn-sm">Confirm Reset</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Stock Modal -->
+<div class="modal fade" id="deleteStockModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Delete Imported Dataset</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small mb-0">Are you sure you want to delete <strong id="deleteStockName"></strong> and all associated price history, signals, models, holdings, and simulation runs?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="confirmDeleteStockBtn" class="btn btn-danger btn-sm">Delete Permanently</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/vendor/bootstrap.bundle.min.js"></script>
+<script src="/vendor/chart.umd.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
